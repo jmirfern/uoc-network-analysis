@@ -1,0 +1,11 @@
+{
+  "signature": "7054a690ecc093f6e47e2569bfe31488e3629f1da2ce9ac81309ab63d778f702",
+  "gephi_toolkit": "0.10.1",
+  "layout": "ForceAtlas2",
+  "iterations": 1800,
+  "threads": 1,
+  "initial_position_seed": 42,
+  "nodes": 3592,
+  "edges": 6803,
+  "svg_sha256": "5e93cd8dd321a78ff9d9646c1a95aa15d0f141c6273036e2305cf2fb466f804e"
+}

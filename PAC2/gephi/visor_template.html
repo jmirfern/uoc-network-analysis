@@ -1,0 +1,40 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figura 1.3b — Comunitats de reposts · Gephi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;color:#172334;background:#fff}header{padding:16px 18px 10px;border-bottom:1px solid #dde3e9}h1{font-size:19px;margin:0 0 7px}p{margin:5px 0;line-height:1.4;color:#526174}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 9px}button,input,select{font:inherit;border:1px solid #b8c4d0;border-radius:5px;padding:7px;background:white;color:#172334}button{cursor:pointer}button:hover{background:#edf3fa}input{width:250px}.legend{display:flex;gap:5px 12px;flex-wrap:wrap;padding:9px 18px;background:#f7f9fb;font-size:12px}.key{white-space:nowrap}.dot{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%}#viewport{height:580px;width:100%;overflow:hidden;position:relative;background:#fff;touch-action:none}#viewport svg{width:100%;height:100%;display:block;cursor:grab}#viewport svg:active{cursor:grabbing}#viewport text{pointer-events:none}#status{padding:10px 18px;min-height:48px;border-top:1px solid #dde3e9;font-size:13px}footer{padding:0 18px 10px;font-size:11px;color:#637185}.focus{fill:none;stroke:#111;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+</style>
+<header><h1>Figura 1.3b — Comunitats de la xarxa de reposts</h1>
+<p>Gephi · ForceAtlas2 · 3.592 nodes · 6.803 arestes · Louvain, llavor 42 · Q = 0,510007</p>
+<p>Color: comunitat. Mida: força total a G_lcc, amb escala d’arrel quadrada i mínim visible. Etiquetes: els 20 perfils de força total més gran.</p>
+<div class="toolbar"><button id="plus" aria-label="Apropar">＋</button><button id="minus" aria-label="Allunyar">−</button><button id="reset">Vista completa</button><input id="search" aria-label="Cercar perfil" placeholder="Cerca un handle…" list="handles"><datalist id="handles"></datalist><button id="find">Cerca</button><select id="community" aria-label="Destacar comunitat"><option value="">Totes les comunitats</option></select></div>
+<p>Roda per fer zoom · Arrossega per desplaçar-te · Clica un node per consultar-lo.</p></header>
+<div id="legend" class="legend"></div><main id="viewport">__SVG__</main>
+<div id="status" role="status" aria-live="polite">Passa el cursor per un node o cerca un perfil per consultar-ne les mesures.</div>
+<footer>SVG vectorial exportat per Gephi Toolkit 0.10.1. Les posicions són una disposició visual; no representen distàncies socials. Els graus d’entrada i sortida ponderats corresponen al graf original.</footer>
+<script>
+const metadata=__METADATA__;
+const svg=document.querySelector('#viewport svg'), ns='http://www.w3.org/2000/svg';
+const initial=svg.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number);let view=[...initial];
+function apply(){svg.setAttribute('viewBox',view.join(' '));}
+function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function zoom(factor,anchor){const a=anchor||{x:view[0]+view[2]/2,y:view[1]+view[3]/2};const w=Math.min(initial[2]*2,Math.max(initial[2]/300,view[2]*factor));const f=w/view[2];view=[a.x-(a.x-view[0])*f,a.y-(a.y-view[1])*f,w,view[3]*f];apply();}
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0015),point(e));},{passive:false});
+document.getElementById('plus').onclick=()=>zoom(.7);document.getElementById('minus').onclick=()=>zoom(1/.7);
+let drag=null,moved=false;
+svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,v:[...view],id:e.target.dataset.id};moved=false;svg.setPointerCapture(e.pointerId);});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect();const scale=Math.max(view[2]/r.width,view[3]/r.height);const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view=[drag.v[0]-dx*scale,drag.v[1]-dy*scale,drag.v[2],drag.v[3]];apply();});
+svg.addEventListener('pointerup',()=>{const id=drag&&drag.id;drag=null;if(id&&!moved)select(id,false);});svg.addEventListener('pointercancel',()=>{drag=null;});
+const circles=new Map([...svg.querySelectorAll('#nodes circle')].map(c=>[c.dataset.id,c]));
+const halo=document.createElementNS(ns,'circle');halo.setAttribute('class','focus');halo.style.display='none';svg.append(halo);
+function describe(id){const d=metadata.nodes[id];document.getElementById('status').textContent=`${d.handle} · Comunitat C${d.community} · Força total a G_lcc: ${d.strength} · Entrada ponderada a G: ${d.in_strength} · Sortida ponderada a G: ${d.out_strength}`;}
+function select(id,recenter){const c=circles.get(id);if(!c)return;describe(id);const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),r=+c.getAttribute('r');halo.setAttribute('cx',x);halo.setAttribute('cy',y);halo.setAttribute('r',r+8);halo.style.display='';if(recenter){const w=Math.max(initial[2]/10,r*15);view=[x-w/2,y-w*(initial[3]/initial[2])/2,w,w*(initial[3]/initial[2])];apply();}}
+for(const [id,c] of circles){c.addEventListener('pointerenter',()=>{if(!drag)describe(id);});}
+document.getElementById('reset').onclick=()=>{view=[...initial];apply();halo.style.display='none';document.getElementById('community').value='';filter();};
+const list=document.getElementById('handles');for(const d of Object.values(metadata.nodes)){const o=document.createElement('option');o.value=d.handle;list.append(o);}
+function find(){const q=document.getElementById('search').value.trim().toLowerCase();if(!q)return;const entries=Object.entries(metadata.nodes);const found=entries.find(([id,d])=>d.handle.toLowerCase()===q)||entries.find(([id,d])=>d.handle.toLowerCase().includes(q));if(found){document.getElementById('community').value='';filter();select(found[0],true);}else document.getElementById('status').textContent='No s’ha trobat cap perfil amb aquest handle.';}
+document.getElementById('find').onclick=find;document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter')find();});
+const legend=document.getElementById('legend'),selector=document.getElementById('community');
+for(const c of metadata.communities){const key=document.createElement('span');key.className='key';const dot=document.createElement('span');dot.className='dot';dot.style.background=c.color;key.append(dot,document.createTextNode(`C${c.id} · ${c.size}`));legend.append(key);const o=document.createElement('option');o.value=c.id;o.textContent=`C${c.id} · ${c.size} nodes`;selector.append(o);}
+function filter(){const selected=+selector.value;for(const[id,c]of circles)c.style.opacity=(!selected||metadata.nodes[id].community===selected)?1:.07;svg.querySelector('#edges').style.opacity=selected?.12:1;for(const t of svg.querySelectorAll('text')){const id=(t.getAttribute('class')||'').replace('id_','');if(metadata.nodes[id])t.style.opacity=(!selected||metadata.nodes[id].community===selected)?1:.07;}}
+selector.onchange=filter;
+</script></html>
